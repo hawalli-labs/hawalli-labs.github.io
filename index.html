@@ -3162,7 +3162,7 @@ function deepLink(){const h=location.hash.slice(1);let m;
  const btn=$("#off-btn"),msg=$("#off-msg"),bar=P.querySelector(".off-bar"),fill=$("#off-fill");
  let V="";fetch("offline-files.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{V=j.v;let d="";try{d=localStorage.getItem("hl_offline")}catch(e){}if(d===V){msg.textContent="المنصة محفوظة كاملة على هذا الجهاز، وتعمل دون إنترنت.";btn.textContent="تحديث النسخة المحفوظة"}P._list=j}).catch(()=>{P.hidden=true});
  btn.addEventListener("click",async()=>{const j=P._list;if(!j)return;if(!navigator.onLine){toast("يلزم الاتصال بالإنترنت لحفظ المنصة");return}
-  btn.disabled=true;bar.hidden=false;const c=await caches.open(j.v);let done=0,fail=0;const L=j.files,B=6;
+  btn.disabled=true;bar.hidden=false;try{await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(r,4000))])}catch(e){}let pv="";try{pv=localStorage.getItem("hl_offline")||""}catch(e){}if(pv&&pv!==j.v){try{await caches.delete("hl-data")}catch(e){}}const c=await caches.open("hl-data");let done=0,fail=0;const L=j.files,B=6;
   for(let i=0;i<L.length;i+=B){await Promise.all(L.slice(i,i+B).map(async f=>{try{if(!(await c.match(f))){const r=await fetch(f);if(r.ok)await c.put(f,r);else fail++}}catch(e){fail++}done++;fill.style.width=(done*100/L.length).toFixed(1)+"%";msg.textContent=`جارٍ الحفظ… ${done} من ${L.length}`}))}
   btn.disabled=false;
   if(fail){msg.textContent=`تعذر حفظ ${fail} ملفاً، ويمكن إعادة المحاولة.`}else{try{localStorage.setItem("hl_offline",j.v)}catch(e){}msg.textContent="تم حفظ المنصة كاملة على هذا الجهاز، وتعمل الآن دون إنترنت.";btn.textContent="تحديث النسخة المحفوظة";bar.hidden=true}});
