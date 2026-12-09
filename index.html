@@ -478,7 +478,7 @@ td.code{white-space:pre-line}td.fml{direction:ltr;text-align:right;font-size:13p
 
   <!-- HOME -->
   <section class="view" id="v-home">
-    <div class="edit-bar" id="edit-bar" hidden><span>هذا الشريط يظهر لكِ فقط: يمكنكِ تعديل الإعلان والنشرات من هنا.</span><button class="btn primary" type="button" data-editnews><svg class="i"><use href="#i-edit"/></svg>تعديل الإعلانات والنشرات</button></div>
+    <div class="edit-bar" id="edit-bar" hidden><span>هذا الشريط يظهر لكِ فقط: يمكنكِ تعديل الإعلانات والنشرات والتعاميم من هنا.</span><button class="btn primary" type="button" data-editnews><svg class="i"><use href="#i-edit"/></svg>تعديل الإعلانات والنشرات والتعاميم</button></div>
     <div class="panel notice" role="status" id="notice" hidden>
       <div class="ic"><svg class="i"><use href="#i-mega"/></svg></div>
       <div>
@@ -530,12 +530,12 @@ td.code{white-space:pre-line}td.fml{direction:ltr;text-align:right;font-size:13p
       </button>
       <button class="tile" type="button" data-go="bulletins">
         <span class="ic"><svg class="i"><use href="#i-mega"/></svg></span>
-        <h3>النشرات والتعاميم</h3><p>أحدث النشرات والتعليمات الصادرة من التوجيه.</p>
+        <h3>النشرات والتعاميم</h3><p>أحدث النشرات والتعاميم الصادرة من التوجيه.</p>
         <span class="go" id="t-buls"></span>
       </button>
     </div>
     <div class="panel">
-      <div class="tbl-head"><b>أحدث النشرات</b><button class="btn" type="button" data-go="bulletins">عرض الكل</button></div>
+      <div class="tbl-head"><b>أحدث النشرات والتعاميم</b><button class="btn" type="button" data-go="bulletins">عرض الكل</button></div>
       <div class="bul" id="home-buls"></div>
     </div>
     <div class="panel off-panel" id="off-panel" hidden>
@@ -752,7 +752,7 @@ td.code{white-space:pre-line}td.fml{direction:ltr;text-align:right;font-size:13p
   <section class="view" id="v-bulletins" hidden>
     <div class="sec-head"><div><h2>النشرات والتعاميم</h2><p>مرتّبة من الأحدث إلى الأقدم.</p></div><button class="btn primary" type="button" data-editnews hidden><svg class="i"><use href="#i-edit"/></svg>تعديل</button></div>
     <div class="panel bul" id="bul-list"></div>
-    <p class="note" id="bul-sample" hidden>النشرات المعروضة أمثلة توضيحية.</p>
+    <p class="note" id="bul-sample" hidden>النشرات والتعاميم المعروضة أمثلة توضيحية.</p>
   </section>
 
 </div></main>
@@ -827,7 +827,7 @@ td.code{white-space:pre-line}td.fml{direction:ltr;text-align:right;font-size:13p
 
 <div class="modal" id="m-news" hidden role="dialog" aria-modal="true" aria-labelledby="mn-title">
   <div class="sheet wide">
-    <div class="sheet-head"><b id="mn-title">تعديل الإعلان والنشرات</b><button class="x" type="button" data-close aria-label="إغلاق">✕</button></div>
+    <div class="sheet-head"><b id="mn-title">تعديل الإعلانات والنشرات والتعاميم</b><button class="x" type="button" data-close aria-label="إغلاق">✕</button></div>
     <div class="sheet-body fill" id="news-form">
       <fieldset><legend>الإعلان في الصفحة الرئيسية</legend>
         <div class="checks"><label><input type="checkbox" id="n-show"> إظهار الإعلان</label></div>
@@ -971,7 +971,7 @@ const bulRow=x=>{const d=fmtDate(x.date)||[0,"",0];return `<div class="bul-row">
 function renderNews(){
   const n=NEWS.notice||{};const box=$("#notice");box.hidden=!(n.show&&n.text);$("#notice-text").textContent=n.text||"";const d=fmtDate(n.date);$("#notice-date").textContent=d?`${ar(d[0])} ${d[1]} ${arn(d[2])}`:"";
   const list=(NEWS.bulletins||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-  const empty='<div class="empty">لا توجد نشرات حالياً.</div>';
+  const empty='<div class="empty">لا توجد نشرات أو تعاميم حالياً.</div>';
   $("#bul-list").innerHTML=list.length?list.map(bulRow).join(""):empty;
   $("#home-buls").innerHTML=list.length?list.slice(0,3).map(bulRow).join(""):empty;
   $("#bul-sample").hidden=!list.some(x=>x.sample);
@@ -1147,7 +1147,7 @@ $("#q-forms").addEventListener("input",drawForms);
 $("#q-inv").addEventListener("input",drawInv);
 document.addEventListener("click",e=>{
   const g=e.target.closest("[data-go]");if(g){location.hash=g.dataset.go;return}
-  if(e.target.closest("[data-file]"))toast("سيُربط الملف بعد رفع النشرات الرسمية");
+  if(e.target.closest("[data-file]"))toast("سيُربط الملف بعد رفع النشرات والتعاميم الرسمية");
   if(e.target.closest("[data-xlabel]")){location.hash="label";setTimeout(()=>document.querySelector('[data-lt="x"]').click(),50);return}
   const kbb=e.target.closest("[data-kab]");if(kbb){openKab(+kbb.dataset.kab);return}const cd=e.target.closest("[data-card]");if(cd){openCard(cd.dataset.card);return}
   const zm=e.target.closest("[data-zoom]");if(zm){$("#mz-img").src=zm.dataset.zoom;$("#mz-img").alt=zm.dataset.cap;$("#mz-title").textContent=zm.dataset.cap;openModal("m-zoom");return}
@@ -1747,7 +1747,7 @@ let xdraw=()=>{};
       <span class="sp">${b.url?`ملف مرفق ✓ <a href="${esc(b.url)}" target="_blank" rel="noopener">عرض</a>`:"بدون ملف"}</span>
       ${assets?`<label class="btn">${b.url?"تغيير الملف":"إرفاق ملف (PDF أو صورة)"}<input type="file" data-up accept="application/pdf,image/*" hidden></label>`:""}
       <button class="btn del" type="button" data-del>حذف</button></div></div>`}
-  function drawList(){$("#n-list").innerHTML=draft.bulletins.length?draft.bulletins.map(row).join(""):'<p class="hint">لا توجد نشرات. اضغط «إضافة نشرة أو تعميم».</p>'}
+  function drawList(){$("#n-list").innerHTML=draft.bulletins.length?draft.bulletins.map(row).join(""):'<p class="hint">لا توجد نشرات أو تعاميم. اضغط «إضافة نشرة أو تعميم».</p>'}
   function open(){draft=JSON.parse(JSON.stringify(NEWS));const n=draft.notice||(draft.notice={});$("#n-show").checked=!!n.show;$("#n-text").value=n.text||"";$("#n-date").value=n.date||today();drawList();openModal("m-news")}
   document.addEventListener("click",e=>{if(e.target.closest("[data-editnews]"))open()});
   $("#n-add").addEventListener("click",()=>{draft.bulletins.unshift({id:"b"+Date.now(),n:"",k:"نشرة",date:today(),isNew:true});drawList();const f=$("#n-list input");f&&f.focus()});
@@ -3081,13 +3081,85 @@ function deepLink(){const h=location.hash.slice(1);let m;
 (function(){
  if(!PUB)return;
  const hideBul=()=>{document.querySelectorAll('nav a[data-view="bulletins"],.tile[data-go="bulletins"]').forEach(e=>e.hidden=true);const hb=$("#home-buls");if(hb)hb.closest(".panel").hidden=true};
- if(!NEWS_SHEET){hideBul();return}
+ const showBul=()=>{document.querySelectorAll('nav a[data-view="bulletins"],.tile[data-go="bulletins"]').forEach(e=>e.hidden=false);const hb=$("#home-buls");if(hb)hb.closest(".panel").hidden=false};
+ if(!NEWS_SHEET){hideBul();
+  const use=j=>{if(!j||typeof j!=="object")return;NEWS={notice:j.notice||{show:false},bulletins:Array.isArray(j.bulletins)?j.bulletins:[]};renderNews();if(NEWS.bulletins.length)showBul()};
+  fetch("news.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{use(j);try{localStorage.setItem("hl_news",JSON.stringify(j))}catch(e){}})
+   .catch(()=>{try{use(JSON.parse(localStorage.getItem("hl_news")||"null"))}catch(e){}});
+  return}
  const csv=t=>{const R=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){row.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;row.push(f);R.push(row);row=[];f=""}else f+=c}if(f||row.length){row.push(f);R.push(row)}return R};
  const iso=d=>{d=(d||"").trim();let m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(d);if(m)return m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0");m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(d);return m?m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0"):""};
  fetch("https://docs.google.com/spreadsheets/d/"+NEWS_SHEET+"/gviz/tq?tqx=out:csv").then(r=>r.ok?r.text():Promise.reject()).then(t=>{
   const rows=csv(t).slice(1).filter(r=>r[1]&&r[1].trim());
   NEWS.bulletins=rows.map(r=>({k:(r[0]||"نشرة").trim(),n:r[1].trim(),date:iso(r[2]),url:(r[3]||"").trim(),isNew:/نعم|yes|✓/i.test(r[4]||"")})).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   renderNews()}).catch(()=>{});
+})();
+/* ---------- محرر النشرات والتعاميم على GitHub ---------- */
+(function(){
+  if(!PUB||!/\.github\.io$/i.test(location.hostname))return;
+  const OWN=location.hostname.split(".")[0],REPO=location.hostname.toLowerCase();
+  const API="https://api.github.com/repos/"+OWN+"/"+REPO;
+  let key="";try{key=localStorage.getItem("hl_gh")||""}catch(e){}
+  if(!key&&!/admin/i.test(location.search+location.hash))return;
+  $("#edit-bar").hidden=false;document.querySelectorAll("[data-editnews]").forEach(b=>b.hidden=false);
+  const H=()=>({Authorization:"Bearer "+key,Accept:"application/vnd.github+json"});
+  const enc=p=>p.split("/").map(encodeURIComponent).join("/");
+  const b64=t=>{const u=new TextEncoder().encode(t);let b="";for(let i=0;i<u.length;i+=0x8000)b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(b)};
+  const fileB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=no;r.readAsDataURL(f)});
+  async function put(path,content,msg){
+    let sha;const g=await fetch(API+"/contents/"+enc(path)+"?t="+Date.now(),{headers:H(),cache:"no-store"});
+    if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw g.status;
+    const r=await fetch(API+"/contents/"+enc(path),{method:"PUT",headers:H(),body:JSON.stringify(sha?{message:msg,content,sha}:{message:msg,content})});
+    if(!r.ok)throw r.status;return r.json()}
+  const errMsg=c=>c===401||c===403?"المفتاح غير صالح أو انتهت صلاحيته؛ أدخلي مفتاحاً جديداً.":c===409||c===422?"حدث تعارض؛ أعيدي المحاولة.":"تعذّر الاتصال، تأكّدي من الإنترنت وحاولي مرة أخرى.";
+  const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+  const form=$("#news-form");
+  const kb=document.createElement("fieldset");kb.id="gh-keybox";
+  kb.innerHTML='<legend>مفتاح النشر</legend><p class="hint">يُطلب مرة واحدة فقط على هذا الجهاز، ولا يظهر لأحد غيرك.</p><label class="full">المفتاح<input id="gh-key" type="password" autocomplete="off" dir="ltr" spellcheck="false"></label><button class="btn primary" type="button" id="gh-keysave">حفظ المفتاح</button>';
+  form.prepend(kb);
+  let draft=null;
+  function lock(){const no=!key;kb.hidden=!no;[...form.children].forEach(c=>{if(c!==kb)c.hidden=no});$("#n-publish").hidden=no}
+  $("#gh-keysave").addEventListener("click",async()=>{
+    const v=$("#gh-key").value.trim();if(!v)return;$("#mn-msg").textContent="جارٍ التحقق من المفتاح…";
+    try{const r=await fetch(API,{headers:{Authorization:"Bearer "+v,Accept:"application/vnd.github+json"}});if(!r.ok)throw r.status;
+      const j=await r.json();if(!(j.permissions&&j.permissions.push))throw 403;
+      key=v;try{localStorage.setItem("hl_gh",v)}catch(e){}$("#gh-key").value="";lock();$("#mn-msg").textContent="حُفظ المفتاح ✓ يمكنكِ الآن إضافة النشرات والتعاميم."}
+    catch(c){$("#mn-msg").textContent=c===401||c===403||c===404?"المفتاح غير صحيح، أو ليست له صلاحية الكتابة على المنصة.":errMsg(c)}});
+  function row(b,i){return `<div class="nrow" data-i="${i}">
+    <label>العنوان<input data-f="n" value="${esc(b.n||"")}" maxlength="90"></label>
+    <label>النوع<select data-f="k">${["نشرة","تعميم","إعلان"].map(o=>`<option${o===b.k?" selected":""}>${o}</option>`).join("")}</select></label>
+    <label>التاريخ<input type="date" data-f="date" value="${esc(b.date||"")}"></label>
+    <div class="wide"><label class="checks"><input type="checkbox" data-f="isNew"${b.isNew?" checked":""}> علامة «جديد»</label>
+      <span class="sp">${b.url?`ملف مرفق ✓ <a href="${esc(b.url)}" target="_blank" rel="noopener">عرض</a>`:"بدون ملف"}</span>
+      <label class="btn">${b.url?"تغيير الملف":"إرفاق ملف (PDF أو صورة)"}<input type="file" data-up accept="application/pdf,image/*" hidden></label>
+      <button class="btn del" type="button" data-del>حذف</button></div></div>`}
+  function drawList(){$("#n-list").innerHTML=draft.bulletins.length?draft.bulletins.map(row).join(""):'<p class="hint">لا توجد نشرات أو تعاميم. اضغطي «إضافة نشرة أو تعميم».</p>'}
+  function open(){draft=JSON.parse(JSON.stringify(NEWS));draft.bulletins=(draft.bulletins||[]).filter(b=>!b.sample);const n=draft.notice||(draft.notice={});$("#n-show").checked=!!n.show;$("#n-text").value=n.text||"";$("#n-date").value=n.date||today();drawList();
+    $("#mn-msg").textContent=key?"بعد النشر يظهر التحديث لكل من يفتح المنصة خلال دقيقة أو دقيقتين.":"أدخلي مفتاح النشر أولاً.";lock();openModal("m-news")}
+  document.addEventListener("click",e=>{if(e.target.closest("[data-editnews]"))open()});
+  if(/admin/i.test(location.search+location.hash))setTimeout(open,600);
+  $("#n-add").addEventListener("click",()=>{draft.bulletins.unshift({id:"b"+Date.now(),n:"",k:"تعميم",date:today(),isNew:true});drawList();const f=$("#n-list input");f&&f.focus()});
+  const setF=(e)=>{const r=e.target.closest(".nrow"),f=e.target.dataset.f;if(!r||!f)return;draft.bulletins[+r.dataset.i][f]=e.target.type==="checkbox"?e.target.checked:e.target.value};
+  $("#n-list").addEventListener("input",setF);
+  $("#n-list").addEventListener("change",async e=>{setF(e);const r=e.target.closest(".nrow");if(!r||!e.target.hasAttribute("data-up")||!e.target.files[0])return;
+    const b=draft.bulletins[+r.dataset.i],file=e.target.files[0];
+    if(file.size>20*1024*1024){$("#mn-msg").textContent="الملف كبير جداً؛ الحد الأقصى ٢٠ ميغابايت.";return}
+    const ext=((file.name.match(/\.([a-z0-9]{2,5})$/i)||[])[1]||(file.type==="application/pdf"?"pdf":"jpg")).toLowerCase();
+    const path="bulletins/"+Date.now()+"."+ext;$("#mn-msg").textContent="جارٍ رفع الملف…";$("#n-publish").disabled=true;
+    try{await put(path,await fileB64(file),"رفع ملف: "+(b.n||file.name));b.url=path;drawList();$("#mn-msg").textContent="رُفع الملف ✓ اضغطي «نشر» لحفظ التغييرات."}
+    catch(c){$("#mn-msg").textContent=errMsg(c);if(c===401||c===403){key="";try{localStorage.removeItem("hl_gh")}catch(x){}lock()}}
+    finally{$("#n-publish").disabled=false}});
+  $("#n-list").addEventListener("click",e=>{if(!e.target.closest("[data-del]"))return;const r=e.target.closest(".nrow");draft.bulletins.splice(+r.dataset.i,1);drawList()});
+  $("#n-publish").addEventListener("click",async()=>{
+    const n=draft.notice;n.show=$("#n-show").checked;n.text=$("#n-text").value.trim();n.date=$("#n-date").value;
+    draft.bulletins=draft.bulletins.filter(b=>(b.n||"").trim());draft.bulletins.forEach(b=>{b.n=b.n.trim();delete b.sample});
+    const btn=$("#n-publish");btn.disabled=true;$("#mn-msg").textContent="جارٍ النشر…";
+    try{await put("news.json",b64(JSON.stringify(draft,null,1)),"تحديث النشرات والتعاميم");
+      NEWS=draft;renderNews();try{localStorage.setItem("hl_news",JSON.stringify(draft))}catch(e){}
+      document.querySelectorAll('nav a[data-view="bulletins"],.tile[data-go="bulletins"]').forEach(x=>x.hidden=!draft.bulletins.length);const hb=$("#home-buls");if(hb)hb.closest(".panel").hidden=!draft.bulletins.length;
+      closeModals();toast("نُشر ✓ يظهر للجميع خلال دقيقة أو دقيقتين")}
+    catch(c){$("#mn-msg").textContent=errMsg(c);if(c===401||c===403){key="";try{localStorage.removeItem("hl_gh")}catch(x){}lock()}}
+    finally{btn.disabled=false}});
 })();
 /* ---------- ملصقات حسب الحاجة ---------- */
 (function(){
