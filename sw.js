@@ -1,5 +1,5 @@
 /* منصة مختبرات العلوم – حولي: التشغيل دون إنترنت */
-const V="hl-6184cdadb4";
+const V="hl-859a8b6472";
 const CORE=["./","index.html","manifest.webmanifest","icons/app-icon-192.png","icons/app-icon-512.png","icons/apple-touch-icon-v2.png","emergency.pdf"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=="hl-data").map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
