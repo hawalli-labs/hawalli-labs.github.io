@@ -3232,12 +3232,40 @@ function deepLink(){const h=location.hash.slice(1);let m;
  navigator.serviceWorker.register("sw.js").catch(()=>{});
  const P=$("#off-panel");if(!P)return;P.hidden=false;
  const btn=$("#off-btn"),msg=$("#off-msg"),bar=P.querySelector(".off-bar"),fill=$("#off-fill");
- let V="";fetch("offline-files.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{V=j.v;let d="";try{d=localStorage.getItem("hl_offline")}catch(e){}if(d===V){msg.textContent="المنصة محفوظة كاملة على هذا الجهاز، وتعمل دون إنترنت.";btn.textContent="تحديث النسخة المحفوظة"}P._list=j}).catch(()=>{P.hidden=true});
+ const LS={g:k=>{try{return localStorage.getItem(k)||""}catch(e){return""}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+ const SAVED="المنصة محفوظة كاملة على هذا الجهاز، وتعمل دون إنترنت.";
+ let busy=false;
+ /* مزامنة ذكية: تنزّل الملفات الجديدة أو المعدّلة فقط */
+ async function sync(j,show){
+  if(busy)return{ok:false};busy=true;
+  const c=await caches.open("hl-data");let oldH=null;try{oldH=JSON.parse(LS.g("hl_offline_h")||"null")}catch(e){}
+  const H=j.h||{},L=j.files,B=6,get=[];let fail=0,done=0,changed=0;
+  const prog=(n,t,txt)=>{if(show){fill.style.width=(n*100/Math.max(t,1)).toFixed(1)+"%";msg.textContent=txt}};
+  for(let i=0;i<L.length;i+=B){await Promise.all(L.slice(i,i+B).map(async f=>{try{
+    const m=await c.match(f);
+    if(!m){get.push(f)}
+    else if(oldH&&H[f]){if(oldH[f]!==H[f])get.push(f)}
+    else{const et=m.headers.get("etag");if(!et){get.push(f)}else{const r=await fetch(f,{cache:"no-store",headers:{"If-None-Match":et}});if(r.ok){await c.put(f,r);changed++}else if(r.status!==304)fail++}}
+   }catch(e){fail++}done++;prog(done,L.length*2,"جارٍ التحقق من التحديثات…")}))}
+  let n=0;for(let i=0;i<get.length;i+=B){await Promise.all(get.slice(i,i+B).map(async f=>{try{const r=await fetch(f,{cache:"no-store"});if(r.ok){await c.put(f,r);changed++}else fail++}catch(e){fail++}n++;prog(L.length+n*L.length/Math.max(get.length,1),L.length*2,`جارٍ الحفظ… ${n} من ${get.length}`)}))}
+  try{const keep=new Set(L.map(f=>new URL(f,location.href).href));for(const k of await c.keys())if(!keep.has(k.url.split("?")[0]))await c.delete(k)}catch(e){}
+  if(!fail){LS.s("hl_offline",j.v);LS.s("hl_offline_h",JSON.stringify(H))}
+  busy=false;return{ok:!fail,fail,changed};
+ }
+ fetch("offline-files.json",{cache:"no-store"}).then(r=>r.json()).then(async j=>{
+  P._list=j;const d=LS.g("hl_offline");
+  if(d===j.v){msg.textContent=SAVED;btn.textContent="تحديث النسخة المحفوظة";return}
+  if(d&&navigator.onLine){ /* نسخة محفوظة قديمة: تحديث تلقائي في الخلفية */
+   msg.textContent="جارٍ تحديث النسخة المحفوظة تلقائياً…";btn.textContent="تحديث النسخة المحفوظة";
+   try{await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(r,4000))])}catch(e){}
+   const res=await sync(j,false);
+   if(res.ok){msg.textContent=SAVED;if(res.changed)toast("✓ تم تحديث المنصة إلى آخر نسخة")}else msg.textContent="تعذر إكمال التحديث، وسيُعاد تلقائياً عند فتح المنصة لاحقاً."}
+ }).catch(()=>{P.hidden=true});
  btn.addEventListener("click",async()=>{const j=P._list;if(!j)return;if(!navigator.onLine){toast("يلزم الاتصال بالإنترنت لحفظ المنصة");return}
-  btn.disabled=true;bar.hidden=false;try{await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(r,4000))])}catch(e){}let pv="";try{pv=localStorage.getItem("hl_offline")||""}catch(e){}if(pv&&pv!==j.v){try{await caches.delete("hl-data")}catch(e){}}const c=await caches.open("hl-data");let done=0,fail=0;const L=j.files,B=6;
-  for(let i=0;i<L.length;i+=B){await Promise.all(L.slice(i,i+B).map(async f=>{try{if(!(await c.match(f))){const r=await fetch(f);if(r.ok)await c.put(f,r);else fail++}}catch(e){fail++}done++;fill.style.width=(done*100/L.length).toFixed(1)+"%";msg.textContent=`جارٍ الحفظ… ${done} من ${L.length}`}))}
-  btn.disabled=false;
-  if(fail){msg.textContent=`تعذر حفظ ${fail} ملفاً، ويمكن إعادة المحاولة.`}else{try{localStorage.setItem("hl_offline",j.v)}catch(e){}msg.textContent="تم حفظ المنصة كاملة على هذا الجهاز، وتعمل الآن دون إنترنت.";btn.textContent="تحديث النسخة المحفوظة";bar.hidden=true}});
+  if(busy){toast("التحديث جارٍ الآن…");return}
+  btn.disabled=true;bar.hidden=false;try{await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(r,4000))])}catch(e){}
+  const res=await sync(j,true);btn.disabled=false;
+  if(!res.ok){msg.textContent=`تعذر حفظ ${res.fail} ملفاً، ويمكن إعادة المحاولة.`}else{msg.textContent="تم حفظ المنصة كاملة على هذا الجهاز، وتعمل الآن دون إنترنت.";btn.textContent="تحديث النسخة المحفوظة";bar.hidden=true}});
 })();
 /* ---------- البحث الشامل ---------- */
 (function(){
